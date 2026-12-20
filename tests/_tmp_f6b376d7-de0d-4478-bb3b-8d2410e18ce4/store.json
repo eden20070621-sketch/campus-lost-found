@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "nextId": 3,
+  "demoMode": false,
+  "myPostIds": [],
+  "posts": [
+    {
+      "id": 1,
+      "type": "LOST",
+      "itemName": "校园卡",
+      "location": "第二食堂",
+      "eventTime": "2026-12-16T05:43:56.399Z",
+      "contact": "13800000000",
+      "description": "测试描述",
+      "postedAt": "2026-12-16T06:43:56.484Z",
+      "status": "ACTIVE",
+      "matchedWith": null,
+      "matchedAt": null,
+      "resolvedAt": null,
+      "archivedAt": null,
+      "ownerId": "feature-client-aaaa",
+      "images": [],
+      "image": null
+    },
+    {
+      "id": 2,
+      "type": "FOUND",
+      "itemName": "学生卡",
+      "location": "二食堂",
+      "eventTime": "2026-12-16T05:43:56.505Z",
+      "contact": "QQ 123456",
+      "description": "测试描述",
+      "postedAt": "2026-12-16T06:43:56.513Z",
+      "status": "ACTIVE",
+      "matchedWith": null,
+      "matchedAt": null,
+      "resolvedAt": null,
+      "archivedAt": null,
+      "ownerId": "feature-client-bbbb",
+      "images": [],
+      "image": null
+    }
+  ],
+  "archived": [],
+  "trash": [],
+  "claims": [],
+  "nextClaimId": 1,
+  "suggestions": [
+    {
+      "key": "1-2",
+      "lostId": 1,
+      "foundId": 2,
+      "score": 61.3,
+      "keywordSimilarity": 0.355,
+      "locationSimilarity": 1,
+      "timeSimilarity": 1,
+      "reasons": [
+        "关键词重合：校园卡",
+        "地点一致：第二食堂",
+        "时间接近：约 1 分钟"
+      ],
+      "status": "PENDING",
+      "createdAt": "2026-12-16T06:43:56.514Z"
+    }
+  ]
+}

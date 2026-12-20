@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="校园失物招领匹配系统" />
+  <title>校园寻物 · 失物招领</title>
+  <link rel="stylesheet" href="css/style.css?v=20261216-5" />
+  <link rel="stylesheet" href="css/fresh.css?v=20261216-5" />
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <a class="brand" href="#home" data-view="home" aria-label="校园寻物首页">
+        <span class="brand-mark">寻</span>
+        <span class="brand-text">
+          <strong>校园寻物</strong>
+          <small>CAMPUS LOST &amp; FOUND</small>
+        </span>
+      </a>
+
+      <nav id="main-nav" class="main-nav" aria-label="主导航">
+        <button class="nav-item active" data-view="home">首页</button>
+        <button class="nav-item" data-view="publish">发布</button>
+        <button class="nav-item" data-view="matches">
+          匹配<span id="nav-match-count" class="nav-badge">0</span>
+        </button>
+        <button class="nav-item" data-view="browse">全部</button>
+        <button class="nav-item" data-view="archive">归档</button>
+        <button class="nav-item" data-view="mine">我的</button>
+        <button class="nav-item" data-view="messages">消息<span id="nav-message-count" class="nav-badge" hidden>0</span></button>
+      </nav>
+
+      <div class="masthead-meta">
+        <span class="live-dot"></span>
+        <span id="storage-status">连接服务器…</span>
+      </div>
+    </header>
+
+    <main>
+      <!-- 首页 -->
+      <section id="view-home" class="view" data-panel="home">
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">CAMPUS LOST &amp; FOUND</p>
+            <h1>丢了的东西，<br />也许正在找你。</h1>
+            <p class="hero-sub">把失物和招领放到同一个地方，让关键词、地点和时间帮你先找一遍。</p>
+            <form id="home-search-form" class="hero-search">
+              <span class="search-glyph">⌕</span>
+              <input id="home-search" type="search" placeholder="搜物品、地点，比如「耳机」" autocomplete="off" />
+              <button type="submit">搜索</button>
+            </form>
+          </div>
+          <div class="hero-stats" aria-label="发布统计">
+            <div class="hero-stat">
+              <span class="stat-num" id="stat-total">0</span>
+              <span class="stat-label">已发布</span>
+            </div>
+            <div class="hero-stat">
+              <span class="stat-num" id="stat-lost">0</span>
+              <span class="stat-label">失物</span>
+            </div>
+            <div class="hero-stat">
+              <span class="stat-num" id="stat-found">0</span>
+              <span class="stat-label">招领</span>
+            </div>
+          </div>
+          <div class="hero-orbit hero-orbit-a"></div>
+          <div class="hero-orbit hero-orbit-b"></div>
+        </section>
+
+        <div class="quick-grid">
+          <button class="quick-card" data-action="quick-post" data-type="LOST">
+            <span class="quick-kicker">I LOST IT</span>
+            <span class="quick-title">我丢了东西</span>
+            <span class="quick-arrow">发布失物 →</span>
+          </button>
+          <button class="quick-card found" data-action="quick-post" data-type="FOUND">
+            <span class="quick-kicker">I FOUND IT</span>
+            <span class="quick-title">我捡到东西</span>
+            <span class="quick-arrow">发布招领 →</span>
+          </button>
+        </div>
+
+        <div class="home-grid">
+          <section class="panel home-panel">
+            <div class="section-head">
+              <div>
+                <p class="kicker">LATEST POSTS</p>
+                <h2>最新帖子</h2>
+              </div>
+              <button class="section-link" data-view="browse">查看全部 →</button>
+            </div>
+            <div id="home-posts" class="post-grid"></div>
+            <div class="load-more-wrap" id="home-load-more-wrap" hidden>
+              <button id="home-load-more" class="button button-outline" data-action="load-more-home">加载更多</button>
+            </div>
+            <div id="home-empty" class="empty-state compact" hidden>
+              <div class="empty-illustration"><span>＋</span></div>
+              <h3>还没有帖子</h3>
+              <p>从发布第一条失物或招领开始。</p>
+              <button class="text-button" data-view="publish">去发布 →</button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 发布 -->
+      <section id="view-publish" class="view" data-panel="publish" hidden>
+        <div class="page-heading">
+          <div>
+            <p class="kicker">POST A NOTICE</p>
+            <h1 id="publish-heading">发布一条信息</h1>
+            <p>填得越具体，越容易被匹配到。发布后会立即同步到服务器。</p>
+          </div>
+          <span class="time-hint">约 1 分钟</span>
+        </div>
+
+        <div class="publish-layout">
+          <section class="compose-card" aria-labelledby="compose-title">
+            <div class="card-heading">
+              <div>
+                <p class="kicker">NEW POST</p>
+                <h2 id="compose-title">这次是</h2>
+              </div>
+            </div>
+
+            <div id="form-message" class="form-message" role="status" aria-live="polite"></div>
+
+            <noscript>
+              <div class="noscript-warning">
+                这个页面需要 JavaScript。请用 Chrome 或 Edge 打开 index.html，不要只在文件预览窗口里操作。
+              </div>
+            </noscript>
+
+            <form id="post-form" novalidate>
+              <fieldset class="type-field">
+                <legend>信息类型</legend>
+                <div class="type-switch">
+                  <label>
+                    <input type="radio" name="type" value="LOST" checked />
+                    <span>我丢了东西</span>
+                  </label>
+                  <label>
+                    <input type="radio" name="type" value="FOUND" />
+                    <span>我捡到东西</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <label class="field">
+                <span class="field-label">物品名称 <em>必填</em></span>
+                <input id="item-name" name="itemName" type="text" maxlength="30" placeholder="例如：黑色蓝牙耳机、校园卡" autocomplete="off" />
+              </label>
+
+              <div class="field-row">
+                <label class="field">
+                  <span class="field-label">在哪里 <em>必填</em></span>
+                  <input id="location" name="location" type="text" maxlength="40" placeholder="例如：图书馆三楼" autocomplete="off" />
+                </label>
+                <label class="field">
+                  <span class="field-label">什么时候</span>
+                  <input id="event-time" name="eventTime" type="datetime-local" />
+                </label>
+              </div>
+
+              <div class="quick-places" aria-label="快捷地点">
+                <span>常用地点</span>
+                <button type="button" data-place="图书馆">图书馆</button>
+                <button type="button" data-place="食堂">食堂</button>
+                <button type="button" data-place="教学楼">教学楼</button>
+                <button type="button" data-place="体育馆">体育馆</button>
+              </div>
+
+              <label class="field">
+                <span class="field-label">联系方式 <em>必填</em></span>
+                <input id="contact" name="contact" type="text" maxlength="40" placeholder="手机、微信或 QQ，方便对方联系你" autocomplete="off" />
+              </label>
+
+              <div class="field">
+                <span class="field-label">物品图片 <em>选填，最多 3 张</em></span>
+                <input id="image-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden />
+                <div id="image-preview-list" class="image-preview-list" hidden></div>
+                <button id="image-pick-button" class="image-pick-button" type="button" data-action="pick-image">＋ 添加图片</button>
+                <span class="image-hint">支持 JPG / PNG / WebP / GIF，上传前会自动压缩</span>
+              </div>
+
+              <label class="field">
+                <span class="field-label">补充描述 <em>选填</em></span>
+                <textarea id="description" name="description" rows="3" maxlength="200" placeholder="颜色、品牌、特征，或者捡到时的具体情况"></textarea>
+                <span class="char-count"><span id="char-count">0</span>/200</span>
+              </label>
+
+              <div class="form-footer">
+                <p class="form-note"><span class="note-dot"></span>发布后会立刻出现在首页，并自动生成匹配建议。</p>
+                <div class="form-actions">
+                  <button id="cancel-edit" class="button button-outline" type="button" data-action="cancel-edit" hidden>取消编辑</button>
+                  <button class="submit-button" type="submit">
+                    <span>发布失物</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <aside class="tip-card">
+            <p class="kicker">HOW IT WORKS</p>
+            <h3>一条帖子，怎么被找到</h3>
+            <div class="tip-step">
+              <span>01</span>
+              <p>填写物品、地点和时间，系统提取关键词。</p>
+            </div>
+            <div class="tip-step">
+              <span>02</span>
+              <p>和已有的失物/招领比对，按相似程度排序。</p>
+            </div>
+            <div class="tip-step">
+              <span>03</span>
+              <p>你确认之后，双方才会变成“已配对”。</p>
+            </div>
+            <div class="tip-note">发布者的联系方式会展示在帖子中，请使用愿意公开的联系方式。</div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 匹配 -->
+      <section id="view-matches" class="view" data-panel="matches" hidden>
+        <div class="page-heading inline-heading">
+          <div>
+            <p class="kicker">POSSIBLE MATCHES</p>
+            <h1>配对建议</h1>
+            <p>系统按关键词、地点和时间排序；确认之前，它只是建议。</p>
+          </div>
+          <span class="count-pill light" id="matches-count">0 条待确认</span>
+        </div>
+        <div id="matches-list" class="match-list"></div>
+        <div id="matches-empty" class="empty-state card" hidden>
+          <div class="empty-illustration"><span>⌕</span></div>
+          <h3>暂时没有待确认的配对</h3>
+          <p>新信息发布后会自动和已有信息比对。</p>
+          <button class="text-button" data-view="browse">浏览全部信息 →</button>
+        </div>
+      </section>
+
+      <!-- 全部信息 -->
+      <section id="view-browse" class="view" data-panel="browse" hidden>
+        <div class="page-heading inline-heading">
+          <div>
+            <p class="kicker">BROWSE ALL</p>
+            <h1>在校园里，找一找</h1>
+            <p>按关键词、类型、地点或时间整理。</p>
+          </div>
+          <span class="count-pill light" id="browse-count">0 条</span>
+        </div>
+
+        <form id="browse-form" class="filter-card">
+          <div class="search-row">
+            <span class="search-glyph dark">⌕</span>
+            <input id="browse-search" type="search" placeholder="搜物品名、地点或描述" autocomplete="off" />
+            <button type="submit">搜索</button>
+          </div>
+          <div class="filter-row">
+            <div class="chip-row" aria-label="类型筛选">
+              <button type="button" class="chip active" data-filter-type="ALL">全部</button>
+              <button type="button" class="chip" data-filter-type="LOST">失物</button>
+              <button type="button" class="chip" data-filter-type="FOUND">招领</button>
+            </div>
+            <div class="sort-tabs" aria-label="排序">
+              <button type="button" class="sort-tab active" data-sort="postedAt">最新发布</button>
+              <button type="button" class="sort-tab" data-sort="eventTime">事件时间</button>
+            </div>
+            <select id="browse-location" class="location-select" aria-label="地点筛选">
+              <option value="ALL">全部地点</option>
+            </select>
+            <select id="browse-status" class="location-select" aria-label="状态筛选">
+              <option value="ALL">全部状态</option>
+              <option value="ACTIVE">待处理</option>
+              <option value="MATCHED">已配对</option>
+              <option value="RESOLVED">已解决</option>
+            </select>
+          </div>
+        </form>
+
+        <div id="browse-list" class="post-grid browse-grid"></div>
+        <div class="load-more-wrap" id="browse-load-more-wrap" hidden>
+          <button id="browse-load-more" class="button button-outline" data-action="load-more-browse">加载更多</button>
+        </div>
+        <div id="browse-empty" class="empty-state card" hidden>
+          <div class="empty-illustration"><span>⌕</span></div>
+          <h3>没有找到相关信息</h3>
+          <p>换个关键词，或者放宽一下筛选条件。</p>
+        </div>
+      </section>
+
+      <!-- 归档 -->
+      <section id="view-archive" class="view" data-panel="archive" hidden>
+        <div class="page-heading inline-heading">
+          <div>
+            <p class="kicker">ARCHIVE</p>
+            <h1>归档记录</h1>
+            <p>超过 30 天仍未处理、未配对或未解决的信息会放在这里，不再参与新的匹配。</p>
+          </div>
+          <span class="count-pill light" id="archive-count">0 条</span>
+        </div>
+
+        <div class="archive-banner">
+          <div>
+            <strong>清理过期信息</strong>
+            <p>把发布超过 30 天、仍未处理/配对/解决的信息移到归档区。</p>
+          </div>
+          <button id="archive-button" class="button button-small" data-action="archive">清理过期</button>
+        </div>
+
+        <div id="archive-list" class="post-grid"></div>
+        <div id="archive-empty" class="empty-state card" hidden>
+          <div class="empty-illustration"><span>档</span></div>
+          <h3>归档区还是空的</h3>
+          <p>等有信息超过 30 天没人处理，就会出现在这里。</p>
+        </div>
+      </section>
+
+      <!-- 我的 -->
+      <section id="view-mine" class="view" data-panel="mine" hidden>
+        <div class="profile-card">
+          <div class="profile-avatar">寻</div>
+          <div class="profile-copy">
+            <p class="kicker">MY SPACE</p>
+            <h1>我的寻物记录</h1>
+            <p>当前浏览器会以匿名身份记住你发布的信息。</p>
+          </div>
+        </div>
+
+        <div class="mine-stats">
+          <div class="mine-stat">
+            <strong id="mine-count">0</strong>
+            <span>我的发布</span>
+          </div>
+          <div class="mine-stat">
+            <strong id="mine-pending">0</strong>
+            <span>待确认</span>
+          </div>
+          <div class="mine-stat">
+            <strong id="mine-archived">0</strong>
+            <span>已归档</span>
+          </div>
+        </div>
+
+        <div class="mine-actions">
+          <button class="button button-soft" data-view="publish">发布一条</button>
+          <button class="button button-soft" data-view="browse">浏览全部</button>
+        </div>
+
+        <div id="admin-panel" class="admin-panel"></div>
+        <div id="identity-panel" class="identity-panel"></div>
+        <input id="import-file" type="file" accept="application/json,.json" hidden />
+
+        <div class="section-head">
+          <div>
+            <p class="kicker">MY POSTS</p>
+            <h2>我发布的信息</h2>
+          </div>
+        </div>
+        <div id="mine-list" class="post-grid"></div>
+        <div id="mine-empty" class="empty-state card" hidden>
+          <div class="empty-illustration"><span>＋</span></div>
+          <h3>你还没有发布过信息</h3>
+          <p>发布后可以在这里管理自己的失物和招领。</p>
+          <button class="text-button" data-view="publish">去发布 →</button>
+        </div>
+
+        <div class="section-head">
+          <div>
+            <p class="kicker">RECYCLE BIN</p>
+            <h2>回收站</h2>
+          </div>
+          <span class="count-pill" id="trash-count">0 条</span>
+        </div>
+        <div id="trash-list" class="trash-list"></div>
+        <div id="trash-empty" class="quiet-empty" hidden>回收站是空的，删除的帖子会在这里保留 7 天。</div>
+      </section>
+
+      <section id="view-messages" class="view" data-panel="messages" hidden>
+        <div class="page-heading">
+          <div>
+            <p class="kicker">INBOX</p>
+            <h1>消息通知</h1>
+            <p>新的匹配、认领申请和处理结果会显示在这里。</p>
+          </div>
+          <button class="button button-small button-outline" id="mark-all-read">全部已读</button>
+        </div>
+        <div id="message-list" class="message-list"></div>
+        <div id="message-empty" class="empty-state card" hidden>
+          <div class="empty-illustration"><span>＋</span></div>
+          <h3>暂时没有新消息</h3>
+          <p>有新匹配或认领申请时会在这里提醒你。</p>
+        </div>
+      </section>
+
+      <section id="view-detail" class="view" data-panel="detail" hidden>
+        <div id="detail-page" class="detail-page"></div>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <span>校园寻物 · 共享数据版</span>
+      <span class="footer-actions">
+        <span>服务器 JSON 文件保存，不接数据库</span>
+        <button id="refresh-posts" class="refresh-posts" type="button">刷新列表</button>
+      </span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="boot-error" class="boot-error" role="alert" hidden></div>
+
+  <script>
+    window.addEventListener('error', function (event) {
+      var box = document.getElementById('boot-error');
+      if (box) {
+        box.hidden = false;
+        box.textContent = '页面脚本加载失败：' + (event.message || '未知错误') + '。请用 Chrome 或 Edge 直接打开页面。';
+      }
+    });
+  </script>
+  <script src="js/format.js?v=20261216-5"></script>
+  <script src="js/app.js?v=20261216-5"></script>
+</body>
+</html>
